@@ -1,0 +1,6 @@
+{
+  "name": "CorporateIndore",
+  "description": "Premium black-and-white themed job and internship discovery platform for Indore's top companies and talent, featuring intelligent matching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

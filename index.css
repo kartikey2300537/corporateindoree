@@ -1,0 +1,220 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Menu, X, Sparkles, Briefcase, Linkedin, Instagram, MessageCircle, ChevronDown } from 'lucide-react';
+
+interface NavbarProps {
+  onNavigate: (section: string) => void;
+  activeSection: string;
+}
+
+export default function Navbar({ onNavigate, activeSection }: NavbarProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isContactDropdownOpen, setIsContactDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsContactDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const navItems = [
+    { id: 'hero', label: 'Home' },
+    { id: 'features', label: 'Features' },
+    { id: 'about', label: 'About Us' },
+  ];
+
+  const contactLinks = [
+    { name: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/company/corporateindore/', hoverClass: 'hover:bg-blue-600/10 hover:text-blue-400' },
+    { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/corporateindore/', hoverClass: 'hover:bg-pink-600/10 hover:text-pink-400' },
+    { name: 'WhatsApp', icon: MessageCircle, href: 'https://wa.me/919522277703', hoverClass: 'hover:bg-green-600/10 hover:text-green-400' }
+  ];
+
+  const handleItemClick = (id: string) => {
+    onNavigate(id);
+    setIsOpen(false);
+  };
+
+  return (
+    <>
+      <nav
+        id="main-navbar"
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+          isScrolled
+            ? 'border-b border-white/10 bg-black/80 backdrop-blur-md py-4'
+            : 'border-b border-transparent bg-transparent py-6'
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
+          {/* Logo */}
+          <button
+            onClick={() => handleItemClick('hero')}
+            className="group flex items-center gap-2.5 text-left focus:outline-none"
+          >
+            <span className="font-sans text-xl font-bold tracking-tighter text-white">
+              CORPORATE<span className="text-zinc-500 transition-colors group-hover:text-zinc-400">INDORE</span>
+            </span>
+          </button>
+
+          {/* Desktop Nav Items */}
+          <div className="hidden md:flex items-center gap-8">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => handleItemClick(item.id)}
+                className={`relative font-sans text-[10px] font-medium uppercase tracking-widest transition-colors hover:text-white ${
+                  activeSection === item.id ? 'text-white' : 'text-zinc-400'
+                }`}
+              >
+                {item.label}
+                {activeSection === item.id && (
+                  <motion.div
+                    layoutId="activeIndicator"
+                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-white"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </button>
+            ))}
+
+            {/* Contact Us Dropdown */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() => setIsContactDropdownOpen(!isContactDropdownOpen)}
+                className={`flex items-center gap-1.5 font-sans text-[10px] font-medium uppercase tracking-widest transition-colors hover:text-white focus:outline-none ${
+                  isContactDropdownOpen ? 'text-white' : 'text-zinc-400'
+                }`}
+              >
+                <span>Contact Us</span>
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${isContactDropdownOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              <AnimatePresence>
+                {isContactDropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 mt-3 w-48 rounded-xl border border-white/10 bg-neutral-950 p-1.5 shadow-2xl backdrop-blur-xl z-50"
+                  >
+                    {contactLinks.map((link) => {
+                      const Icon = link.icon;
+                      return (
+                        <a
+                          key={link.name}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setIsContactDropdownOpen(false)}
+                          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 font-sans text-xs font-medium text-neutral-400 transition-all ${link.hoverClass}`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span>{link.name}</span>
+                        </a>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Right Action Button (Desktop - Empty for Minimal Layout) */}
+          <div className="hidden md:block w-[120px]" />
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="flex items-center justify-center rounded-lg border border-white/10 bg-neutral-950 p-2 text-neutral-400 hover:text-white md:hidden focus:outline-none"
+            aria-label="Toggle menu"
+          >
+            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Side Drawer Drawer */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            {/* Backdrop Blur Overlay */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsOpen(false)}
+              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
+            />
+
+            {/* Content Panel */}
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="fixed top-0 right-0 bottom-0 z-40 flex w-72 flex-col border-l border-white/10 bg-neutral-950 p-6 pt-24 md:hidden"
+            >
+              <div className="flex flex-col gap-6">
+                {navItems.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => handleItemClick(item.id)}
+                    className={`text-left font-sans text-lg font-medium tracking-wide transition-colors hover:text-white ${
+                      activeSection === item.id ? 'text-white' : 'text-neutral-400'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+
+                {/* Mobile Contact Us Section */}
+                <div className="border-t border-white/10 pt-6 mt-2">
+                  <span className="font-sans text-[10px] font-semibold uppercase tracking-widest text-neutral-500 block mb-4">
+                    Contact Us
+                  </span>
+                  <div className="flex flex-col gap-3">
+                    {contactLinks.map((link) => {
+                      const Icon = link.icon;
+                      return (
+                        <a
+                          key={link.name}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setIsOpen(false)}
+                          className="flex items-center gap-3 rounded-lg border border-white/5 bg-white/[0.02] px-4 py-3 font-sans text-sm font-medium text-neutral-300 transition-colors hover:bg-white/[0.05] hover:text-white"
+                        >
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span>{link.name}</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
